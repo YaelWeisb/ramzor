@@ -1574,10 +1574,16 @@
               'הודעת סיכום': 'summarySub',
               'הערת מקרים אפורים': 'summaryGreyZone'
             };
-            textRows.slice(1).forEach((cols) => {
+            textRows.forEach((cols) => {
               const label = (cols[0] || '').trim();
               const val = (cols[1] || '').trim();
-              if (label === 'מספר מקרים בכל תרגול') {
+              if (
+                label === 'מספר מקרים בכל תרגול' ||
+                label.includes('מספר מקרים') ||
+                label.includes('מספר הודעות') ||
+                label.includes('מספר שאלות') ||
+                label.includes('כמות מקרים')
+              ) {
                 const n = parseInt(val, 10);
                 MAX_SCENARIOS_PER_RUN = !isNaN(n) && n > 0 ? n : 0;
                 return;
