@@ -569,9 +569,10 @@
 
     .welcome-card p {
       font-size: 14px;
-      line-height: 1.55;
+      line-height: 1.58;
       color: #374151;
       margin-bottom: 12px;
+      white-space: pre-line;
     }
 
     .welcome-chips {
@@ -934,7 +935,7 @@
       headerTitle: 'תרגול רמזור 🚦',
       ngoName: 'אמהות לא אוגרות',
       ngoAvatar: 'logo.jpg',
-      welcomeBadge: 'פרוטוטיפ לתרגול מנהלות חדשות',
+      welcomeBadge: '',
       welcomeTitle: 'ברוכה הבאה לתרגול שיטת הרמזור! 🚦',
       welcomeBody:
         'בכל פעם תופיע כאן הודעה אמיתית בסגנון הקבוצות שלנו. כל מה שצריך לעשות הוא לבחור איך היית פועלת כמנהלת — ולקבל מיד הסבר ונוסח מוכן לפרטי.',
@@ -950,7 +951,7 @@
     /* =====================================================================
        תרחישי התרגול (ברירת מחדל — משמשת כגיבוי או כשאין קישור לשיטס)
     ===================================================================== */
-    let SCENARIOS = [
+    let ALL_SCENARIOS = [
       {
         id: 1,
         shortTitle: 'מכירת עגלת תינוק',
@@ -1013,6 +1014,33 @@
         noActionNote: 'אין צורך לפנות בפרטי — משאירות בקבוצה ומחזיקות אצבעות שהארנב יימצא 🐰💚'
       }
     ];
+
+    /* מספר מקרים אקראיים בכל הרצה (0 = הצג את כל המקרים; נשלט מהשיטס) */
+    let MAX_SCENARIOS_PER_RUN = 0;
+    let SCENARIOS = [...ALL_SCENARIOS];
+
+    function pickSessionScenarios() {
+      if (MAX_SCENARIOS_PER_RUN > 0 && MAX_SCENARIOS_PER_RUN < ALL_SCENARIOS.length) {
+        const copy = [...ALL_SCENARIOS];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        SCENARIOS = copy.slice(0, MAX_SCENARIOS_PER_RUN);
+      } else {
+        SCENARIOS = [...ALL_SCENARIOS];
+      }
+    }
+
+    /* המרת *טקסט מודגש* (כמו בוואטסאפ) להדגשה אמיתית, בצורה בטוחה */
+    function formatWhatsAppText(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>');
+    }
 
     const OPTIONS = {
       green: {
@@ -1165,33 +1193,56 @@
 
     function renderWelcome() {
       clearTimers();
+      pickSessionScenarios();
       currentIndex = 0;
       results = [];
       headerSubtitle.textContent = `${SCENARIOS.length} מקרים מהשטח • 3 דקות`;
       progressFill.style.width = '0%';
 
-      chatFeed.innerHTML = `
-        <div class="pill">${TEXTS.welcomeBadge}</div>
-        <div class="welcome-card">
-          <h1>${TEXTS.welcomeTitle}</h1>
-          <p>${TEXTS.welcomeBody}</p>
-          <div class="welcome-chips">
-            <span class="chip">📱 מותאם לנייד</span>
-            <span class="chip">🌿 בלי ציון ובלי לחץ</span>
-            <span class="chip">🚦 חומר פתוח למעלה</span>
-          </div>
-        </div>
-      `;
+      chatFeed.innerHTML = TEXTS.welcomeBadge ? `<div class="pill">${formatWhatsAppText(TEXTS.welcomeBadge)}</div>` : '';
+      bottomDock.innerHTML = `<div class="dock-idle"><span>אמהות לא אוגרות מקלידה...</span><span>🚦</span></div>`;
 
-      bottomDock.innerHTML = `
-        <button class="dock-btn" id="startBtn" type="button">
-          מתחילות! (${SCENARIOS.length} מקרים) ←
-        </button>
-      `;
+      // Split welcomeBody into separate WhatsApp bubbles ONLY on a line containing "---"
+      const parts = (TEXTS.welcomeBody || '')
+        .split(/^\s*---\s*$/m)
+        .map((p) => p.trim())
+        .filter(Boolean);
 
-      document.getElementById('startBtn').addEventListener('click', () => {
-        renderScenario(0);
+      const bubbles = parts.length > 0 ? parts : [''];
+      const nowTime = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+
+      bubbles.forEach((part, idx) => {
+        const delay = idx === 0 ? FIRST_MSG_DELAY : FIRST_MSG_DELAY + MSG_STEP_DELAY * idx;
+        later(() => {
+          const titleHtml =
+            idx === 0 && TEXTS.welcomeTitle
+              ? `<div style="font-weight:800; font-size:15.5px; color:#0b5c4d; margin-bottom:5px;">${formatWhatsAppText(TEXTS.welcomeTitle)}</div>`
+              : '';
+          const row = createIncomingRow({
+            senderName: TEXTS.ngoName,
+            senderColor: '#0b5c4d',
+            avatarSrc: TEXTS.ngoAvatar,
+            htmlContent: `${titleHtml}<div style="white-space:pre-line;">${formatWhatsAppText(part)}</div>`,
+            time: nowTime,
+            showAvatar: idx === 0
+          });
+          chatFeed.appendChild(row);
+          scrollToBottom();
+        }, delay);
       });
+
+      const btnDelay = FIRST_MSG_DELAY + MSG_STEP_DELAY * bubbles.length;
+      later(() => {
+        bottomDock.innerHTML = `
+          <button class="dock-btn" id="startBtn" type="button">
+            מתחילות! (${SCENARIOS.length} מקרים) ←
+          </button>
+        `;
+        document.getElementById('startBtn').addEventListener('click', () => {
+          renderScenario(0);
+        });
+        scrollToBottom();
+      }, btnDelay);
 
       scrollToBottom();
     }
@@ -1211,7 +1262,7 @@
           senderName: s.sender,
           senderColor: s.senderColor || SENDER_PALETTE[index % SENDER_PALETTE.length],
           avatarSrc: s.avatar || AVATAR_POOL[index % AVATAR_POOL.length],
-          htmlContent: s.message,
+          htmlContent: `<div style="white-space:pre-line;">${formatWhatsAppText(s.message)}</div>`,
           time: s.time,
           showAvatar: true
         });
@@ -1226,7 +1277,7 @@
           senderName: TEXTS.ngoName,
           senderColor: '#0b5c4d',
           avatarSrc: TEXTS.ngoAvatar,
-          htmlContent: `<strong>${TEXTS.promptQuestion}</strong>`,
+          htmlContent: `<strong>${formatWhatsAppText(TEXTS.promptQuestion)}</strong>`,
           time: s.time,
           showAvatar: true
         });
@@ -1305,18 +1356,18 @@
                 <span class="template-label">✉️ נוסח מוכן לפרטי:</span>
                 <button class="copy-btn" type="button" id="copyTemplateBtn">📋 העתקת נוסח</button>
               </div>
-              <div class="template-box">"${scenario.template}"</div>
+              <div class="template-box" style="white-space:pre-line;">"${formatWhatsAppText(scenario.template)}"</div>
             </div>
           `
           : `
-            <div class="no-action-note">
-              💚 ${scenario.noActionNote || 'אין צורך לפנות בפרטי — משאירות בקבוצה!'}
+            <div class="no-action-note" style="white-space:pre-line;">
+              💚 ${formatWhatsAppText(scenario.noActionNote || 'אין צורך לפנות בפרטי — משאירות בקבוצה!')}
             </div>
           `;
 
         const feedbackHtml = `
           <div class="feedback-header ${correctOpt.colorClass}">${feedbackTitle}</div>
-          <div class="feedback-rationale">${scenario.rationale}</div>
+          <div class="feedback-rationale" style="white-space:pre-line;">${formatWhatsAppText(scenario.rationale)}</div>
           ${templateHtml}
         `;
 
@@ -1501,7 +1552,7 @@
         })).filter((s) => s.message);
 
         if (loaded.length > 0) {
-          SCENARIOS = loaded;
+          ALL_SCENARIOS = loaded;
         }
       } catch (err) {
         console.warn('Google Sheet load failed, using default scenarios:', err);
@@ -1524,9 +1575,19 @@
               'הערת מקרים אפורים': 'summaryGreyZone'
             };
             textRows.slice(1).forEach((cols) => {
-              const key = map[(cols[0] || '').trim()];
+              const label = (cols[0] || '').trim();
               const val = (cols[1] || '').trim();
-              if (key && val) TEXTS[key] = val;
+              if (label === 'מספר מקרים בכל תרגול') {
+                const n = parseInt(val, 10);
+                MAX_SCENARIOS_PER_RUN = !isNaN(n) && n > 0 ? n : 0;
+                return;
+              }
+              const key = map[label];
+              if (key === 'welcomeBadge') {
+                TEXTS[key] = val;
+              } else if (key && val) {
+                TEXTS[key] = val;
+              }
             });
             const titleEl = document.querySelector('.header-title');
             if (titleEl && TEXTS.headerTitle) titleEl.textContent = TEXTS.headerTitle;
