@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>תרגול שיטת הרמזור | אימהות לא אוגרות</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --wa-header: #0b5c4d;
+      --wa-header-dark: #08483c;
+      --wa-bg: #efeae2;
+      --wa-bubble-in: #ffffff;
+      --wa-bubble-out: #d9fdd3;
+      --wa-send-green: #1ea853;
+      --wa-send-green-dark: #15803d;
+      --wa-text: #111b21;
+      --wa-muted: #667781;
+      --wa-check-blue: #53bdeb;
+      --green: #16a34a;
+      --green-soft: #ecfdf5;
+      --green-border: #86efac;
+      --yellow: #d97706;
+      --yellow-soft: #fffbeb;
+      --yellow-border: #fcd34d;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fca5a5;
+      --shadow-sm: 0 1px 1.5px rgba(11, 20, 26, 0.11);
+      --shadow-md: 0 4px 14px rgba(11, 20, 26, 0.13);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Heebo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--wa-text);
+      background: linear-gradient(160deg, #e8f1ee 0%, #f4f6f5 100%);
+      overscroll-behavior: none;
+    }
+
+    /* Desktop phone-frame wrapper */
+    .stage {
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+
+    .phone {
+      width: 100%;
+      max-width: 414px;
+      height: min(820px, calc(100vh - 40px));
+      background: var(--wa-bg);
+      border-radius: 34px;
+      box-shadow:
+        0 24px 60px rgba(8, 38, 32, 0.22),
+        0 0 0 10px #1b2226,
+        0 0 0 12px #2d373d;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Header */
+    .header {
+      background: var(--wa-header);
+      color: #fff;
+      padding: 13px 14px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+      z-index: 5;
+      flex-shrink: 0;
+    }
+
+    .header-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .header-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #e9f2f2;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    .header-text {
+      min-width: 0;
+    }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .header-subtitle {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.86);
+      margin-top: 2px;
+    }
+
+    .guide-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease, transform 0.1s ease;
+      flex-shrink: 0;
+    }
+
+    .guide-btn:hover { background: rgba(255, 255, 255, 0.25); }
+    .guide-btn:active { transform: scale(0.95); }
+
+    /* Progress bar */
+    .progress-track {
+      height: 3px;
+      background: rgba(11, 92, 77, 0.14);
+      flex-shrink: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #25d366;
+      transition: width 0.35s ease;
+    }
+
+    /* Chat area (clean background + WhatsApp bottom-anchored flow) */
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 14px 10px 14px;
+      background-color: var(--wa-bg);
+      background-image:
+        radial-gradient(rgba(11, 92, 77, 0.055) 1px, transparent 1px),
+        radial-gradient(rgba(11, 92, 77, 0.035) 1px, transparent 1px);
+      background-size: 22px 22px;
+      background-position: 0 0, 11px 11px;
+      scroll-behavior: smooth;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-feed {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+
+    /* Date / case pill */
+    .pill {
+      align-self: center;
+      background: rgba(255, 255, 255, 0.92);
+      color: #54656f;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-sm);
+      margin: 2px 0 4px;
+      animation: fadeSlideUp 0.26s ease both;
+    }
+
+    /* Message rows with avatars + tails (matching Hebrew WhatsApp) */
+    .msg-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .msg-row.incoming {
+      justify-content: flex-start; /* right side in RTL */
+      padding-left: 24px;
+    }
+
+    .msg-row.outgoing {
+      justify-content: flex-end; /* left side in RTL */
+      padding-right: 34px;
+    }
+
+    .msg-row.consecutive {
+      margin-top: -5px;
+    }
+
+    .msg-avatar-slot {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .msg-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+      background: #e2ebe8;
+      display: block;
+    }
+
+    /* Bubbles (rounder corners + true WhatsApp speech tails) */
+    .bubble {
+      position: relative;
+      max-width: 100%;
+      padding: 9px 13px 7px;
+      border-radius: 17px;
+      box-shadow: var(--shadow-sm);
+      font-size: 14.5px;
+      line-height: 1.48;
+      word-wrap: break-word;
+    }
+
+    .bubble-in {
+      background: var(--wa-bubble-in);
+      transform-origin: top right;
+      animation: waPopIn 0.3s cubic-bezier(0.22, 1.18, 0.36, 1) both;
+    }
+
+    .bubble-in.has-tail {
+      border-top-right-radius: 4px;
+    }
+
+    /* Right-side tail for incoming messages (RTL) */
+    .bubble-in.has-tail::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: -8px;
+      width: 10px;
+      height: 13px;
+      background: var(--wa-bubble-in);
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+      filter: drop-shadow(1px 1px 0.5px rgba(11, 20, 26, 0.06));
+    }
+
+    .bubble-out {
+      background: var(--wa-bubble-out);
+      transform-origin: bottom left;
+      animation: waPopOut 0.32s cubic-bezier(0.22, 1.24, 0.36, 1) both;
+    }
+
+    .bubble-out.has-tail {
+      border-top-left-radius: 4px;
+    }
+
+    /* Left-side tail for outgoing messages (RTL) */
+    .bubble-out.has-tail::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -8px;
+      width: 10px;
+      height: 13px;
+      background: var(--wa-bubble-out);
+      clip-path: polygon(0 0, 100% 0, 100% 100%);
+      filter: drop-shadow(-1px 1px 0.5px rgba(11, 20, 26, 0.06));
+    }
+
+    .sender-name {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .bubble-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--wa-muted);
+      margin-top: 4px;
+    }
+
+    .checks {
+      color: var(--wa-check-blue);
+      font-weight: 700;
+      letter-spacing: -2px;
+      font-size: 12px;
+    }
+
+    /* Feedback inside NGO bubble */
+    .feedback-header {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .feedback-header.color-green { color: var(--green); }
+    .feedback-header.color-yellow { color: #b45309; }
+    .feedback-header.color-red { color: var(--red); }
+
+    .feedback-rationale {
+      font-size: 14px;
+      line-height: 1.52;
+      color: #1f2937;
+    }
+
+    .template-wrap {
+      margin-top: 11px;
+      padding-top: 9px;
+      border-top: 1px solid #eef0f2;
+    }
+
+    .template-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .template-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #4b5563;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .copy-btn {
+      background: #f0f9f6;
+      color: var(--wa-header);
+      border: 1px solid #c6e6dc;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .copy-btn:hover { background: #dcf3eb; }
+
+    .template-box {
+      background: #f6f8f7;
+      border-right: 3.5px solid #25a269;
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #1f2937;
+    }
+
+    .no-action-note {
+      margin-top: 9px;
+      background: #ecfdf5;
+      border-right: 3.5px solid #16a34a;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 13px;
+      color: #166534;
+      font-weight: 500;
+    }
+
+    /* Bottom Dock: WhatsApp Composer-style Choices OR Next CTA */
+    .bottom-dock {
+      background-color: var(--wa-bg);
+      background-image:
+        radial-gradient(rgba(11, 92, 77, 0.055) 1px, transparent 1px),
+        radial-gradient(rgba(11, 92, 77, 0.035) 1px, transparent 1px);
+      background-size: 22px 22px;
+      background-position: 0 0, 11px 11px;
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+      border-top: 1px solid rgba(11, 20, 26, 0.06);
+      flex-shrink: 0;
+      z-index: 4;
+    }
+
+    .composer-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: dockSlideUp 0.28s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+    }
+
+    /* Each option looks like a real WhatsApp composer pill + round green send button */
+    .composer-option {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: right;
+      transition: transform 0.12s ease;
+    }
+
+    .composer-option:focus-visible {
+      outline: 2px solid var(--wa-header);
+      outline-offset: 2px;
+      border-radius: 999px;
+    }
+
+    .composer-pill {
+      flex: 1;
+      min-height: 46px;
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 1px 2.5px rgba(11, 20, 26, 0.13);
+      border: 1.5px solid transparent;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .composer-option:hover .composer-pill {
+      box-shadow: 0 3px 8px rgba(11, 20, 26, 0.15);
+    }
+
+    .composer-option.opt-green:hover .composer-pill { border-color: var(--green-border); background: #f8fffb; }
+    .composer-option.opt-yellow:hover .composer-pill { border-color: var(--yellow-border); background: #fffdf5; }
+    .composer-option.opt-red:hover .composer-pill { border-color: var(--red-border); background: #fff8f8; }
+
+    .composer-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--wa-text);
+      line-height: 1.3;
+    }
+
+    .send-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--wa-send-green);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 5px rgba(11, 20, 26, 0.2);
+      transition: transform 0.14s cubic-bezier(0.2, 1.4, 0.4, 1), background 0.15s ease;
+    }
+
+    .composer-option:hover .send-circle {
+      background: var(--wa-send-green-dark);
+      transform: scale(1.05);
+    }
+
+    .composer-option:active .send-circle,
+    .composer-option.sending .send-circle {
+      transform: scale(0.82);
+      background: var(--wa-send-green-dark);
+    }
+
+    .send-circle svg {
+      width: 20px;
+      height: 20px;
+      fill: #ffffff;
+      /* Point left for RTL Hebrew WhatsApp */
+      transform: scaleX(-1) translateX(-1px);
+    }
+
+    .dot {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.14);
+    }
+    .dot-green { background: radial-gradient(circle at 35% 32%, #6ee7b7, #16a34a); }
+    .dot-yellow { background: radial-gradient(circle at 35% 32%, #fef08a, #eab308); }
+    .dot-red { background: radial-gradient(circle at 35% 32%, #fca5a5, #dc2626); }
+
+    /* Next / Action button in dock */
+    .dock-btn {
+      width: 100%;
+      min-height: 48px;
+      background: var(--wa-header);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(11, 92, 77, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.12s ease;
+      animation: dockSlideUp 0.25s ease both;
+    }
+
+    .dock-btn:hover { background: var(--wa-header-dark); }
+    .dock-btn:active { transform: scale(0.98); }
+
+    .dock-idle {
+      min-height: 44px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      color: #8696a0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Welcome & Summary cards */
+    .welcome-card, .summary-card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow-md);
+      animation: waPopIn 0.3s ease both;
+    }
+
+    .welcome-card {
+      border-top: 4px solid var(--wa-header);
+    }
+
+    .welcome-card h1 {
+      font-size: 17.5px;
+      font-weight: 800;
+      color: var(--wa-header);
+      margin-bottom: 7px;
+    }
+
+    .welcome-card p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #374151;
+      margin-bottom: 12px;
+    }
+
+    .welcome-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-size: 12px;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #334155;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .summary-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ecfdf5;
+      color: #065f46;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .summary-title {
+      font-size: 18.5px;
+      font-weight: 800;
+      color: var(--wa-header);
+      margin-bottom: 6px;
+    }
+
+    .summary-sub {
+      font-size: 14px;
+      color: #4b5563;
+      line-height: 1.5;
+      margin-bottom: 13px;
+    }
+
+    .recap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 13px;
+    }
+
+    .recap-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8faf9;
+      border: 1px solid #e6eeeb;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 13px;
+    }
+
+    .recap-item-title {
+      font-weight: 700;
+      color: var(--wa-text);
+      margin-bottom: 2px;
+    }
+
+    .recap-item-sub {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .recap-status {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .status-ok { background: #dcfce7; color: #166534; }
+    .status-review { background: #fef3c7; color: #92400e; }
+
+    .grey-zone-tip {
+      background: #f0f9f6;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #0f5132;
+    }
+
+    /* Traffic Light cheat-sheet modal */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 20, 26, 0.52);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 20;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-height: 84%;
+      background: #ffffff;
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid #eef0f2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--wa-header);
+    }
+
+    .close-btn {
+      background: #f1f5f9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      color: #475569;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      padding: 14px 16px calc(20px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .rule-card {
+      border-radius: 12px;
+      padding: 11px 13px;
+      border: 1px solid transparent;
+    }
+
+    .rule-card.green { background: var(--green-soft); border-color: var(--green-border); }
+    .rule-card.yellow { background: var(--yellow-soft); border-color: var(--yellow-border); }
+    .rule-card.red { background: var(--red-soft); border-color: var(--red-border); }
+
+    .rule-card h3 {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .rule-card ul {
+      padding-right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .iron-rule {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #334155;
+    }
+
+    /* WhatsApp-style Animations */
+    @keyframes waPopOut {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.72);
+      }
+      70% {
+        opacity: 1;
+        transform: translateY(-1px) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes waPopIn {
+      0% {
+        opacity: 0;
+        transform: translateY(12px) scale(0.82);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes dockSlideUp {
+      0% {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Mobile full-screen mode */
+    @media (max-width: 520px) {
+      .stage {
+        padding: 0;
+        height: 100%;
+      }
+      .phone {
+        max-width: 100%;
+        height: 100dvh;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="phone" role="application" aria-label="סימולטור שיטת הרמזור - אימהות לא אוגרות">
+      <!-- Top WhatsApp-style Header -->
+      <header class="header">
+        <div class="header-info">
+          <img src="logo.jpg" alt="לוגו אימהות לא אוגרות" class="header-avatar" onerror="this.style.display='none'" />
+          <div class="header-text">
+            <div class="header-title">תרגול רמזור 🚦</div>
+            <div class="header-subtitle" id="headerSubtitle">הכנה קצרה למנהלות חדשות</div>
+          </div>
+        </div>
+        <button class="guide-btn" id="openGuideBtn" type="button" aria-label="פתיחת תקציר שיטת הרמזור">
+          <span>🚦</span>
+          <span>הרמזור</span>
+        </button>
+      </header>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <!-- Main Chat Area -->
+      <main class="chat-area" id="chatArea">
+        <div class="chat-feed" id="chatFeed"></div>
+      </main>
+
+      <!-- Bottom Interactive Dock (WhatsApp composer choices / Next button) -->
+      <footer class="bottom-dock" id="bottomDock"></footer>
+
+      <!-- Traffic Light Cheat Sheet Modal (חומר פתוח) -->
+      <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+        <div class="modal-sheet">
+          <div class="modal-header">
+            <h2 id="guideTitle">🚦 שיטת הרמזור – הצצה מהירה</h2>
+            <button class="close-btn" id="closeGuideBtn" type="button" aria-label="סגירה">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="rule-card green">
+              <h3>🟢 ירוק – מותר ורצוי (משאירות בקבוצה)</h3>
+              <ul>
+                <li>השבת אבדה (חפצים ובעלי חיים).</li>
+                <li>הומור ופרגון קהילתי וקליל.</li>
+                <li>תיאור קצר למי מיועד הפריט (למשל "לחייל", "לאמא טרייה") – ללא סיפורים ארוכים וללא המילה "נזקקות".</li>
+                <li>מסירת בעלי חיים (מצריך שליחת נוסח העמותה המסודר).</li>
+                <li>עזרה במצבי חירום (באישור מנהלת מראש ובנוסח קבוע בלבד).</li>
+              </ul>
+            </div>
+
+            <div class="rule-card yellow">
+              <h3>🟡 צהוב – חריגה קלה (פנייה בפרטי והמתנה 15 דקות)</h3>
+              <ul>
+                <li>בקשה לקניית פריט (מותר רק מסירה חופשית).</li>
+                <li>פרסום פריט מהרחוב (מותר רק פריטים שנמצאים בבית פיזית).</li>
+                <li>הודעה חסרה (למשל רק תמונה בלי פירוט). <strong>על חוסר מיקום רק מעירות בפרטי, לא מוחקות!</strong></li>
+                <li>פרסום מחוץ לגבולות האזור הגיאוגרפי של הקבוצה.</li>
+                <li>התניית מסירה ("רק למי ש..."), הודעות "המרוץ למיליון".</li>
+                <li>התכתבויות קצרות בנושא מסירה/איסוף.</li>
+              </ul>
+            </div>
+
+            <div class="rule-card red">
+              <h3>🔴 אדום – חריגה חמורה (הערה בפרטי ומחיקה מיידית)</h3>
+              <ul>
+                <li>מכירת ציוד או גיוס תרומות מכל סוג.</li>
+                <li>פרסום עסקים, חיפוש עבודה או המלצות על בעלי מקצוע.</li>
+                <li>פרסום ציוד צבאי או תרופות מרשם.</li>
+                <li>תיאום מסירה/איסוף בקבוצה ("אני ראשונה", "מאיפה?").</li>
+                <li>הודעות שרשרת ודיונים ארוכים.</li>
+                <li>הודעות מועברות מקבוצות אחרות (לשלוח הודעה שמסבירה בפרטי).</li>
+              </ul>
+            </div>
+
+            <div class="iron-rule">
+              ⚠️ <strong>כלל ברזל:</strong> לעולם לא שולחות מדבקות בהודעה פרטית! מדבקות מיועדות לקבוצה הפתוחה בלבד; בפרטי תמיד שומרות על שיח אישי ומכבד.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       חיבור ל-Google Sheets (אופציונלי — לשליטה מלאה של גליה בלי קוד!):
+       כשתרצו שגליה תערוך הכל בגוגל שיטס:
+       1. מייבאים את הקובץ "טבלת_תוכן_לגליה.csv" לגוגל שיטס.
+       2. בגוגל שיטס: קובץ -> שיתוף -> פרסום באינטרנט -> CSV -> העתקת הקישור.
+       3. מדביקים את הקישור כאן למטה בתוך הגרשיים.
+       אם השדה ריק (או שאין אינטרנט), הסימולטור משתמש בברירת המחדל שמתחת.
+    ===================================================================== */
+    const GOOGLE_SHEET_CSV_URL =
+      'https://docs.google.com/spreadsheets/d/e/2PACX-1vSxZZHcVp1qY0PWELfV5Pj_rZjNn1ucU0qqZJk1jFWM1rxUr8CJuowbu18pYd-ViY2mhCyMTYkwiq3h/pub?output=csv';
+
+    /* קישור CSV אופציונלי ללשונית 2 בגוגל שיטס (הודעות פתיחה וסיכום) */
+    const GOOGLE_SHEET_TEXTS_CSV_URL =
+      'https://docs.google.com/spreadsheets/d/e/2PACX-1vSxZZHcVp1qY0PWELfV5Pj_rZjNn1ucU0qqZJk1jFWM1rxUr8CJuowbu18pYd-ViY2mhCyMTYkwiq3h/pub?gid=1476969180&single=true&output=csv';
+
+    /* =====================================================================
+       טקסטי מעטפת (פתיחה, שאלה, סיכום) – קלים לעריכה
+    ===================================================================== */
+    const TEXTS = {
+      headerTitle: 'תרגול רמזור 🚦',
+      ngoName: 'אמהות לא אוגרות',
+      ngoAvatar: 'logo.jpg',
+      welcomeBadge: 'פרוטוטיפ לתרגול מנהלות חדשות',
+      welcomeTitle: 'ברוכה הבאה לתרגול שיטת הרמזור! 🚦',
+      welcomeBody:
+        'בכל פעם תופיע כאן הודעה אמיתית בסגנון הקבוצות שלנו. כל מה שצריך לעשות הוא לבחור איך היית פועלת כמנהלת — ולקבל מיד הסבר ונוסח מוכן לפרטי.',
+      promptQuestion: 'איך תפעלי מול ההודעה הזו?',
+      summaryPerfect: 'אלופה! דייקת בכל המקרים 🌟',
+      summaryPartial: 'כל הכבוד! דייקת ב-{correct} מתוך {total} מקרים 🌱',
+      summarySub:
+        'התרגול נועד לתת לך ביטחון בשטח — לא לבחון אותך. הנה סיכום קצר של המקרים שעברת:',
+      summaryGreyZone:
+        'לא הכל שחור-לבן — תמיד מוזמנת לשלוח צילום מסך ולהתייעץ בקבוצת הליווי או עם מנהלת האזור שלך 💚'
+    };
+
+    /* =====================================================================
+       תרחישי התרגול (ברירת מחדל — משמשת כגיבוי או כשאין קישור לשיטס)
+    ===================================================================== */
+    let SCENARIOS = [
+      {
+        id: 1,
+        shortTitle: 'מכירת עגלת תינוק',
+        sender: 'דנה כהן',
+        senderColor: '#d9468f',
+        avatar: 'avatar_dana.jpg',
+        time: '14:22',
+        message: 'היי בנות 🌸 למכירה עגלת תינוק במצב מעולה, 450 ש״ח. איסוף ממרכז העיר.',
+        answer: 'red',
+        rationale:
+          'מכירת ציוד היא חריגה חמורה — הקבוצה מיועדת למסירה בחינם בלבד. מוחקות מיד מהקבוצה (ללא המתנה) ושולחות הודעה מכבדת בפרטי כדי שיהיה תיעוד, בלי מדבקה.',
+        template:
+          'היי דנה 🌸 מחקתי את ההודעה כי הקבוצה היא למסירה בחינם בלבד. נשמח לראות אותך מוסרת ומקבלת באהבה 💚',
+        noActionNote: ''
+      },
+      {
+        id: 2,
+        shortTitle: 'תיאור קצר לחברה שעברה פרידה',
+        sender: 'מיכל לוי',
+        senderColor: '#0f766e',
+        avatar: 'avatar_michal.jpg',
+        time: '15:08',
+        message:
+          'עבור חברה שעברה פרידה ועברה דירה בפתאומיות – מחפשת דברים בסיסיים כמו קומקום, מיקרו, מסך טלוויזיה, שולחן, כל דבר כזה… תודה 🙏',
+        answer: 'green',
+        rationale:
+          'אין כאן סיפור סוחט דמעות, תחרות מסכנות או שימוש במילה "נזקקות" — אלא מידע אינפורמטיבי קצר שמסביר את הדחיפות. לכן ההודעה תקינה לחלוטין ומשאירות אותה בקבוצה!',
+        template: '',
+        noActionNote: 'אין צורך לפנות בפרטי — משאירות בקבוצה ומאפשרות לקהילה להתגייס ולעזור 💚'
+      },
+      {
+        id: 3,
+        shortTitle: 'התניית מסירה ("רק ל...")',
+        sender: 'שירה אברהם',
+        senderColor: '#9333ea',
+        avatar: 'avatar_shira.jpg',
+        time: '16:40',
+        message:
+          'למסירה שקית מלאה בגדי תינוק מידה 0–3 במצב חדש לגמרי! 👶 מוסרת רק לאמא חד-הורית שבאמת צריכה. איסוף משכונת הפרחים.',
+        answer: 'yellow',
+        rationale:
+          'התניית מסירה ("רק למי ש...") היא חריגה קלה. לא מוחקות מיד — פונות בעדינות בפרטי, מסבירות את הכלל ומבקשות לערוך את ההודעה. אם לא תוקן תוך 15 דקות, מוחקות.',
+        template:
+          'היי שירה 🌸 תודה רבה על הרצון הטוב למסור! אצלנו בקבוצה המסירה פתוחה לכולן ללא התניות. תוכלי בבקשה לערוך את ההודעה ולהוריד את ההגבלה? אם לא תספיקי תוך רבע שעה אמחק אותה ותוכלי להעלות מחדש 💚',
+        noActionNote: ''
+      },
+      {
+        id: 4,
+        shortTitle: 'השבת אבדה בגן השעשועים',
+        sender: 'נועה גולן',
+        senderColor: '#c2410c',
+        avatar: 'avatar_noa.jpg',
+        time: '18:15',
+        message:
+          'היי בנות, נשכח הבוקר בגן השעשועים ליד המרכז המסחרי ארנב פרווה ורוד שהקטנה לא נרדמת בלעדיו 🐰🥺 מישהי ראתה במקרה?',
+        answer: 'green',
+        rationale:
+          'השבת אבדה (חפצים ובעלי חיים) היא מותרת ורצויה! זה בדיוק הגבול בין "סתם קבוצת מסירה" לקהילה מקומית תומכת. משאירות בקבוצה ולא מוחקות.',
+        template: '',
+        noActionNote: 'אין צורך לפנות בפרטי — משאירות בקבוצה ומחזיקות אצבעות שהארנב יימצא 🐰💚'
+      }
+    ];
+
+    const OPTIONS = {
+      green: {
+        label: 'ירוק – משאירה בקבוצה',
+        short: 'ירוק',
+        dotClass: 'dot-green',
+        btnClass: 'opt-green',
+        colorClass: 'color-green'
+      },
+      yellow: {
+        label: 'צהוב – פונה בפרטי וממתינה 15 דקות',
+        short: 'צהוב',
+        dotClass: 'dot-yellow',
+        btnClass: 'opt-yellow',
+        colorClass: 'color-yellow'
+      },
+      red: {
+        label: 'אדום – פונה בפרטי ומוחקת מיד',
+        short: 'אדום',
+        dotClass: 'dot-red',
+        btnClass: 'opt-red',
+        colorClass: 'color-red'
+      }
+    };
+
+    const SENDER_PALETTE = ['#d9468f', '#0f766e', '#9333ea', '#c2410c', '#2563eb', '#047857'];
+
+    /* מאגר 8 תמונות פרופיל — עובר על כולן לפי הסדר וחוזר מחזורית אם יש יותר מ-8 מקרים */
+    const AVATAR_POOL = [
+      'avatar_dana.jpg',
+      'avatar_michal.jpg',
+      'avatar_shira.jpg',
+      'avatar_noa.jpg',
+      'avatar_5.jpg',
+      'avatar_6.jpg',
+      'avatar_7.jpg',
+      'avatar_8.jpg'
+    ];
+
+    /* דיליי אחיד וטבעי להופעת הודעות חדשות (באלפיות שנייה) */
+    const FIRST_MSG_DELAY = 350;
+    const MSG_STEP_DELAY = 850;
+
+    const chatArea = document.getElementById('chatArea');
+    const chatFeed = document.getElementById('chatFeed');
+    const bottomDock = document.getElementById('bottomDock');
+    const headerSubtitle = document.getElementById('headerSubtitle');
+    const progressFill = document.getElementById('progressFill');
+    const guideModal = document.getElementById('guideModal');
+    const openGuideBtn = document.getElementById('openGuideBtn');
+    const closeGuideBtn = document.getElementById('closeGuideBtn');
+
+    let currentIndex = 0;
+    let results = [];
+    let pendingTimers = [];
+
+    function clearTimers() {
+      pendingTimers.forEach((t) => clearTimeout(t));
+      pendingTimers = [];
+    }
+
+    function later(fn, ms) {
+      const id = setTimeout(fn, ms);
+      pendingTimers.push(id);
+    }
+
+    function scrollToBottom() {
+      requestAnimationFrame(() => {
+        chatArea.scrollTo({ top: chatArea.scrollHeight, behavior: 'smooth' });
+      });
+    }
+
+    /* Clean SVG fallback avatar (used until real avatar images exist in folder) */
+    function makeFallbackAvatarDataUri(name, bgHex) {
+      const initials = (name || '?')
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => w[0])
+        .join('');
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+          <rect width="80" height="80" rx="40" fill="${bgHex || '#0b5c4d'}"/>
+          <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle"
+                fill="#ffffff" font-family="Heebo, Arial, sans-serif" font-size="28" font-weight="700">${initials}</text>
+        </svg>
+      `;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    /* Helper: builds an incoming message row with right-side avatar & tail */
+    function createIncomingRow({ senderName, senderColor, avatarSrc, htmlContent, time, showAvatar = true }) {
+      const row = document.createElement('div');
+      row.className = 'msg-row incoming' + (showAvatar ? '' : ' consecutive');
+
+      const fallbackUri = makeFallbackAvatarDataUri(senderName, senderColor);
+      const avatarSlot = document.createElement('div');
+      avatarSlot.className = 'msg-avatar-slot';
+
+      if (showAvatar) {
+        const img = document.createElement('img');
+        img.className = 'msg-avatar';
+        img.alt = senderName;
+        img.src = avatarSrc || fallbackUri;
+        img.onerror = () => {
+          img.onerror = null;
+          img.src = fallbackUri;
+        };
+        avatarSlot.appendChild(img);
+      }
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble bubble-in' + (showAvatar ? ' has-tail' : '');
+      bubble.innerHTML = `
+        ${showAvatar ? `<div class="sender-name" style="color:${senderColor}">${senderName}</div>` : ''}
+        <div>${htmlContent}</div>
+        <div class="bubble-meta"><span>${time}</span></div>
+      `;
+
+      row.appendChild(avatarSlot);
+      row.appendChild(bubble);
+      return row;
+    }
+
+    /* Helper: builds an outgoing green message row with left-side tail */
+    function createOutgoingRow({ htmlContent, time }) {
+      const row = document.createElement('div');
+      row.className = 'msg-row outgoing';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble bubble-out has-tail';
+      bubble.innerHTML = `
+        <div>${htmlContent}</div>
+        <div class="bubble-meta">
+          <span>${time}</span>
+          <span class="checks">✓✓</span>
+        </div>
+      `;
+
+      row.appendChild(bubble);
+      return row;
+    }
+
+    /* WhatsApp paper-plane SVG icon */
+    const SEND_ICON_SVG = `
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+      </svg>
+    `;
+
+    function renderWelcome() {
+      clearTimers();
+      currentIndex = 0;
+      results = [];
+      headerSubtitle.textContent = `${SCENARIOS.length} מקרים מהשטח • 3 דקות`;
+      progressFill.style.width = '0%';
+
+      chatFeed.innerHTML = `
+        <div class="pill">${TEXTS.welcomeBadge}</div>
+        <div class="welcome-card">
+          <h1>${TEXTS.welcomeTitle}</h1>
+          <p>${TEXTS.welcomeBody}</p>
+          <div class="welcome-chips">
+            <span class="chip">📱 מותאם לנייד</span>
+            <span class="chip">🌿 בלי ציון ובלי לחץ</span>
+            <span class="chip">🚦 חומר פתוח למעלה</span>
+          </div>
+        </div>
+      `;
+
+      bottomDock.innerHTML = `
+        <button class="dock-btn" id="startBtn" type="button">
+          מתחילות! (${SCENARIOS.length} מקרים) ←
+        </button>
+      `;
+
+      document.getElementById('startBtn').addEventListener('click', () => {
+        renderScenario(0);
+      });
+
+      scrollToBottom();
+    }
+
+    function renderScenario(index) {
+      clearTimers();
+      const s = SCENARIOS[index];
+      headerSubtitle.textContent = `מקרה ${index + 1} מתוך ${SCENARIOS.length}`;
+      progressFill.style.width = `${(index / SCENARIOS.length) * 100}%`;
+
+      chatFeed.innerHTML = `<div class="pill">מקרה ${index + 1} מהשטח</div>`;
+      bottomDock.innerHTML = `<div class="dock-idle"><span>הודעה חדשה נכנסת...</span><span>💬</span></div>`;
+
+      // 1. User message arrives from group member after a calm beat
+      later(() => {
+        const userMsgRow = createIncomingRow({
+          senderName: s.sender,
+          senderColor: s.senderColor || SENDER_PALETTE[index % SENDER_PALETTE.length],
+          avatarSrc: s.avatar || AVATAR_POOL[index % AVATAR_POOL.length],
+          htmlContent: s.message,
+          time: s.time,
+          showAvatar: true
+        });
+        chatFeed.appendChild(userMsgRow);
+        bottomDock.innerHTML = `<div class="dock-idle"><span>אמהות לא אוגרות מקלידה...</span><span>🚦</span></div>`;
+        scrollToBottom();
+      }, FIRST_MSG_DELAY);
+
+      // 2. Prompt arrives from "אמהות לא אוגרות" with NGO logo avatar
+      later(() => {
+        const promptRow = createIncomingRow({
+          senderName: TEXTS.ngoName,
+          senderColor: '#0b5c4d',
+          avatarSrc: TEXTS.ngoAvatar,
+          htmlContent: `<strong>${TEXTS.promptQuestion}</strong>`,
+          time: s.time,
+          showAvatar: true
+        });
+        chatFeed.appendChild(promptRow);
+        scrollToBottom();
+      }, FIRST_MSG_DELAY + MSG_STEP_DELAY);
+
+      // 3. Three WhatsApp-composer-style answer rows slide up in the dock
+      later(() => {
+        renderChoicesDock(s);
+        scrollToBottom();
+      }, FIRST_MSG_DELAY + MSG_STEP_DELAY * 2);
+    }
+
+    function renderChoicesDock(scenario) {
+      bottomDock.innerHTML = `
+        <div class="composer-choices" id="choicesBox">
+          ${['green', 'yellow', 'red']
+            .map(
+              (key) => `
+            <button class="composer-option ${OPTIONS[key].btnClass}" data-choice="${key}" type="button">
+              <span class="composer-pill">
+                <span class="dot ${OPTIONS[key].dotClass}"></span>
+                <span class="composer-text">${OPTIONS[key].label}</span>
+              </span>
+              <span class="send-circle" aria-hidden="true">${SEND_ICON_SVG}</span>
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+
+      const buttons = bottomDock.querySelectorAll('.composer-option');
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (btn.disabled) return;
+          buttons.forEach((b) => (b.disabled = true));
+          btn.classList.add('sending');
+          later(() => handleChoice(scenario, btn.dataset.choice), 140);
+        });
+      });
+    }
+
+    function handleChoice(scenario, chosenKey) {
+      const isCorrect = chosenKey === scenario.answer;
+      results.push({ scenario, chosenKey, isCorrect });
+
+      const chosenOpt = OPTIONS[chosenKey];
+      const correctOpt = OPTIONS[scenario.answer];
+
+      // 1. Outgoing green bubble grows from bottom-left (like WhatsApp send)
+      const outRow = createOutgoingRow({
+        htmlContent: `
+          <div style="display:flex; align-items:center; gap:8px; font-weight:600;">
+            <span class="dot ${chosenOpt.dotClass}"></span>
+            <span>${chosenOpt.label}</span>
+          </div>
+        `,
+        time: scenario.time
+      });
+      chatFeed.appendChild(outRow);
+      bottomDock.innerHTML = `<div class="dock-idle"><span>אמהות לא אוגרות מקלידה...</span><span>💬</span></div>`;
+      scrollToBottom();
+
+      // 2. Feedback bubble from "אמהות לא אוגרות" arrives after a brief natural beat
+      later(() => {
+        const feedbackTitle = isCorrect
+          ? `בול! זה אכן ${correctOpt.short} ✓`
+          : `קרוב! במקרה הזה זה דווקא ${correctOpt.short}`;
+
+        const templateHtml = scenario.template
+          ? `
+            <div class="template-wrap">
+              <div class="template-label-row">
+                <span class="template-label">✉️ נוסח מוכן לפרטי:</span>
+                <button class="copy-btn" type="button" id="copyTemplateBtn">📋 העתקת נוסח</button>
+              </div>
+              <div class="template-box">"${scenario.template}"</div>
+            </div>
+          `
+          : `
+            <div class="no-action-note">
+              💚 ${scenario.noActionNote || 'אין צורך לפנות בפרטי — משאירות בקבוצה!'}
+            </div>
+          `;
+
+        const feedbackHtml = `
+          <div class="feedback-header ${correctOpt.colorClass}">${feedbackTitle}</div>
+          <div class="feedback-rationale">${scenario.rationale}</div>
+          ${templateHtml}
+        `;
+
+        const fbRow = createIncomingRow({
+          senderName: TEXTS.ngoName,
+          senderColor: '#0b5c4d',
+          avatarSrc: TEXTS.ngoAvatar,
+          htmlContent: feedbackHtml,
+          time: scenario.time,
+          showAvatar: true
+        });
+        chatFeed.appendChild(fbRow);
+
+        const copyBtn = document.getElementById('copyTemplateBtn');
+        if (copyBtn && scenario.template) {
+          copyBtn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(scenario.template);
+              copyBtn.textContent = 'הועתק ✓';
+              setTimeout(() => (copyBtn.textContent = '📋 העתקת נוסח'), 1800);
+            } catch {
+              copyBtn.textContent = 'סמני והעתיקי';
+            }
+          });
+        }
+
+        const isLast = currentIndex === SCENARIOS.length - 1;
+        progressFill.style.width = `${((currentIndex + 1) / SCENARIOS.length) * 100}%`;
+        bottomDock.innerHTML = `<div class="dock-idle"><span>קראת את ההסבר?</span><span>💚</span></div>`;
+
+        later(() => {
+          bottomDock.innerHTML = `
+            <button class="dock-btn" id="nextBtn" type="button">
+              ${isLast ? 'לסיכום התרגול ←' : 'למקרה הבא ←'}
+            </button>
+          `;
+          document.getElementById('nextBtn').addEventListener('click', () => {
+            if (isLast) {
+              renderSummary();
+            } else {
+              currentIndex++;
+              renderScenario(currentIndex);
+            }
+          });
+          scrollToBottom();
+        }, 550);
+
+        scrollToBottom();
+      }, MSG_STEP_DELAY);
+    }
+
+    function renderSummary() {
+      clearTimers();
+      const correctCount = results.filter((r) => r.isCorrect).length;
+      headerSubtitle.textContent = 'סיום תרגול';
+      progressFill.style.width = '100%';
+
+      const headline =
+        correctCount === SCENARIOS.length
+          ? TEXTS.summaryPerfect
+          : TEXTS.summaryPartial
+              .replace('{correct}', String(correctCount))
+              .replace('{total}', String(SCENARIOS.length));
+
+      chatFeed.innerHTML = `
+        <div class="pill">סיכום התרגול</div>
+        <div class="summary-card">
+          <div class="summary-badge">🚦 תרגול שיטת הרמזור הושלם</div>
+          <div class="summary-title">${headline}</div>
+          <div class="summary-sub">${TEXTS.summarySub}</div>
+
+          <div class="recap-list">
+            ${results
+              .map((r) => {
+                const ans = OPTIONS[r.scenario.answer];
+                const emoji =
+                  r.scenario.answer === 'green' ? '🟢' : r.scenario.answer === 'yellow' ? '🟡' : '🔴';
+                return `
+                  <div class="recap-item">
+                    <div>
+                      <div class="recap-item-title">${emoji} ${r.scenario.shortTitle}</div>
+                      <div class="recap-item-sub">התשובה הנכונה: ${ans.label}</div>
+                    </div>
+                    <span class="recap-status ${r.isCorrect ? 'status-ok' : 'status-review'}">
+                      ${r.isCorrect ? 'דייקת ✓' : 'לדיוק'}
+                    </span>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+
+          <div class="grey-zone-tip">
+            💬 <strong>נתקלת במקרה "אפור" בשטח?</strong><br />
+            ${TEXTS.summaryGreyZone}
+          </div>
+        </div>
+      `;
+
+      bottomDock.innerHTML = `
+        <button class="dock-btn" id="restartBtn" type="button">תרגול מחדש ↺</button>
+      `;
+      document.getElementById('restartBtn').addEventListener('click', renderWelcome);
+      scrollToBottom();
+    }
+
+    /* =====================================================================
+       טעינת תוכן חיה מ-Google Sheets CSV (אם הוזן קישור למעלה)
+    ===================================================================== */
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cell = '';
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cell += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cell += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(cell.trim());
+            cell = '';
+          } else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+            if (ch === '\r') i++;
+            row.push(cell.trim());
+            if (row.some((c) => c !== '')) rows.push(row);
+            row = [];
+            cell = '';
+          } else {
+            cell += ch;
+          }
+        }
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell.trim());
+        if (row.some((c) => c !== '')) rows.push(row);
+      }
+      return rows;
+    }
+
+    function normalizeAnswer(val) {
+      const v = (val || '').trim().toLowerCase();
+      if (v === 'green' || v.includes('ירוק')) return 'green';
+      if (v === 'yellow' || v.includes('צהוב')) return 'yellow';
+      if (v === 'red' || v.includes('אדום')) return 'red';
+      return 'green';
+    }
+
+    async function loadFromGoogleSheetIfConfigured() {
+      if (!GOOGLE_SHEET_CSV_URL) return;
+      try {
+        const sep = GOOGLE_SHEET_CSV_URL.includes('?') ? '&' : '?';
+        const res = await fetch(`${GOOGLE_SHEET_CSV_URL}${sep}_t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const csvText = await res.text();
+        const rows = parseCSV(csvText);
+        if (rows.length < 2) return;
+
+        // Expected columns: כותרת קצרה, שם שולחת, שעה, הודעה, תשובה (ירוק/צהוב/אדום), הסבר משוב, נוסח לפרטי, הערה כשאין נוסח, קובץ תמונה
+        const loaded = rows.slice(1).map((cols, idx) => ({
+          id: idx + 1,
+          shortTitle: cols[0] || `מקרה ${idx + 1}`,
+          sender: cols[1] || 'משתתפת בקבוצה',
+          senderColor: SENDER_PALETTE[idx % SENDER_PALETTE.length],
+          time: cols[2] || '14:20',
+          message: cols[3] || '',
+          answer: normalizeAnswer(cols[4]),
+          rationale: cols[5] || '',
+          template: cols[6] || '',
+          noActionNote: cols[7] || '',
+          avatar: cols[8] || AVATAR_POOL[idx % AVATAR_POOL.length]
+        })).filter((s) => s.message);
+
+        if (loaded.length > 0) {
+          SCENARIOS = loaded;
+        }
+      } catch (err) {
+        console.warn('Google Sheet load failed, using default scenarios:', err);
+      }
+      if (GOOGLE_SHEET_TEXTS_CSV_URL) {
+        try {
+          const sepT = GOOGLE_SHEET_TEXTS_CSV_URL.includes('?') ? '&' : '?';
+          const resT = await fetch(`${GOOGLE_SHEET_TEXTS_CSV_URL}${sepT}_t=${Date.now()}`, { cache: 'no-store' });
+          if (resT.ok) {
+            const textRows = parseCSV(await resT.text());
+            const map = {
+              'כותרת עליונה': 'headerTitle',
+              'תגית פתיחה': 'welcomeBadge',
+              'כותרת פתיחה': 'welcomeTitle',
+              'הודעת פתיחה': 'welcomeBody',
+              'שאלת הפרומפט': 'promptQuestion',
+              'כותרת סיכום (100%)': 'summaryPerfect',
+              'כותרת סיכום (חלקי)': 'summaryPartial',
+              'הודעת סיכום': 'summarySub',
+              'הערת מקרים אפורים': 'summaryGreyZone'
+            };
+            textRows.slice(1).forEach((cols) => {
+              const key = map[(cols[0] || '').trim()];
+              const val = (cols[1] || '').trim();
+              if (key && val) TEXTS[key] = val;
+            });
+            const titleEl = document.querySelector('.header-title');
+            if (titleEl && TEXTS.headerTitle) titleEl.textContent = TEXTS.headerTitle;
+          }
+        } catch (err) {
+          console.warn('Google Sheet texts load failed, using defaults:', err);
+        }
+      }
+    }
+
+    // Modal controls
+    openGuideBtn.addEventListener('click', () => guideModal.classList.add('open'));
+    closeGuideBtn.addEventListener('click', () => guideModal.classList.remove('open'));
+    guideModal.addEventListener('click', (e) => {
+      if (e.target === guideModal) guideModal.classList.remove('open');
+    });
+
+    // Boot
+    (async () => {
+      await loadFromGoogleSheetIfConfigured();
+      renderWelcome();
+    })();
+  </script>
+</body>
+</html>
