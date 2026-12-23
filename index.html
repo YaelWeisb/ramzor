@@ -1082,6 +1082,7 @@
 
     /* דיליי אחיד וטבעי להופעת הודעות חדשות (באלפיות שנייה) */
     const FIRST_MSG_DELAY = 350;
+    const WELCOME_STEP_DELAY = 500;
     const MSG_STEP_DELAY = 850;
 
     const chatArea = document.getElementById('chatArea');
@@ -1212,7 +1213,7 @@
       const nowTime = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
 
       bubbles.forEach((part, idx) => {
-        const delay = idx === 0 ? FIRST_MSG_DELAY : FIRST_MSG_DELAY + MSG_STEP_DELAY * idx;
+        const delay = idx === 0 ? FIRST_MSG_DELAY : FIRST_MSG_DELAY + WELCOME_STEP_DELAY * idx;
         later(() => {
           const titleHtml =
             idx === 0 && TEXTS.welcomeTitle
@@ -1231,7 +1232,7 @@
         }, delay);
       });
 
-      const btnDelay = FIRST_MSG_DELAY + MSG_STEP_DELAY * bubbles.length;
+      const btnDelay = FIRST_MSG_DELAY + WELCOME_STEP_DELAY * bubbles.length;
       later(() => {
         bottomDock.innerHTML = `
           <button class="dock-btn" id="startBtn" type="button">
